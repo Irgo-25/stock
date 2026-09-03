@@ -1,0 +1,86 @@
+<?php
+
+namespace App\Livewire\Satuan;
+
+use App\Models\Satuan;
+use Livewire\Attributes\On;
+use Livewire\Component;
+
+class FormDialogSatuan extends Component
+{
+  public $satuan;
+  public $modal = false;
+  public $mode = 'create';
+  
+  public $nama_satuan;
+
+  public $kode_satuan;
+
+ protected function rules()
+  {
+    return [
+      'nama_satuan' => 'required|string|max:255',
+      'kode_satuan' => 'required|string|max:255|unique:satuans,kode_satuan,' . ($this->satuan?->id ?? 'NULL') . ',id',
+    ];
+  }
+  protected function messages()
+  {
+    return [
+      'nama_satuan.required' => 'Nama Satuan harus diisi.',
+      'kode_satuan.required' => 'Kode Satuan harus diisi.',
+      'kode_satuan.unique' => 'Kode Satuan sudah digunakan.',
+    ];
+  }
+  public function updated($property)
+  {
+    $this->validateOnly($property);
+  }
+  public function updatedModal($value)
+  {
+    if (!$value) {
+      $this->resetForm();
+    }
+  }
+  public function resetForm()
+  {
+    $this->reset(['nama_satuan', 'kode_satuan']);
+    $this->resetValidation();
+  }
+  #[On('create-satuan')]
+  public function createSatuan(){
+    $this->satuan = null;
+    $this->mode = 'create';
+    $this->modal = true;
+  }
+
+  #[On('edit-satuan')]
+  public function editSatuan($satuan){
+    $this->satuan = $satuan;
+    $this->mode = 'edit';
+    $this->modal = true;
+  }
+
+
+  public function save()
+  {
+    $this->validate();
+    if ($this->mode === 'create') {
+      // Code for creating a new satuan
+      $satuan = new Satuan;
+      $satuan->nama_satuan = $this->nama_satuan;
+      $satuan->kode_satuan = $this->kode_satuan;
+      $satuan->save();
+
+      $this->modal = false;
+      $this->resetForm();
+
+    } else {
+      // Code for updating an existing satuan
+    }
+  }
+
+  public function render()
+  {
+    return view('livewire.satuan.form-dialog-satuan');
+  }
+}

@@ -11,12 +11,12 @@
       <form wire:submit.prevent="save" class="space-y-4">
         <flux:field>
           <flux:label badge="required">Nama Satuan</flux:label>
-          <flux:input id="nama_satuan" placeholder="e.g. Pieces" wire:model.live="nama_satuan" />
+          <flux:input id="nama_satuan" placeholder="e.g. Pieces" wire:model="nama_satuan" />
           <flux-error for="nama_satuan" class="text-sm text-red-500">{{$errors->first('nama_satuan')}}</flux-error>
         </flux:field>
         <flux:field>
           <flux:label badge="required">Kode Satuan</flux:label>
-          <flux:input id="kode_satuan" placeholder="e.g. PCS" wire:model.live="kode_satuan" />
+          <flux:input id="kode_satuan" placeholder="e.g. PCS" wire:model="kode_satuan" />
           <flux-error for="kode_satuan" class="text-sm text-red-500">{{$errors->first('kode_satuan')}}</flux-error>
         </flux:field>
 

@@ -11,12 +11,12 @@ class FormDialogSatuan extends Component
   public $satuan;
   public $modal = false;
   public $mode = 'create';
-  
+
   public $nama_satuan;
 
   public $kode_satuan;
 
- protected function rules()
+  protected function rules()
   {
     return [
       'nama_satuan' => 'required|string|max:255',
@@ -31,10 +31,7 @@ class FormDialogSatuan extends Component
       'kode_satuan.unique' => 'Kode Satuan sudah digunakan.',
     ];
   }
-  public function updated($property)
-  {
-    $this->validateOnly($property);
-  }
+  
   public function updatedModal($value)
   {
     if (!$value) {
@@ -47,16 +44,21 @@ class FormDialogSatuan extends Component
     $this->resetValidation();
   }
   #[On('create-satuan')]
-  public function createSatuan(){
+  public function createSatuan()
+  {
     $this->satuan = null;
     $this->mode = 'create';
     $this->modal = true;
   }
 
   #[On('edit-satuan')]
-  public function editSatuan($satuan){
+  public function editSatuan($id)
+  {
+    $satuan = Satuan::findOrFail($id);
     $this->satuan = $satuan;
     $this->mode = 'edit';
+    $this->nama_satuan = $satuan->nama_satuan;
+    $this->kode_satuan = $satuan->kode_satuan;
     $this->modal = true;
   }
 
@@ -70,13 +72,15 @@ class FormDialogSatuan extends Component
       $satuan->nama_satuan = $this->nama_satuan;
       $satuan->kode_satuan = $this->kode_satuan;
       $satuan->save();
-
-      $this->modal = false;
-      $this->resetForm();
-
     } else {
-      // Code for updating an existing satuan
+      $this->satuan->update([
+        'nama_satuan' => $this->nama_satuan,
+        'kode_satuan' => $this->kode_satuan,
+      ]);
     }
+    $this->modal = false;
+    $this->resetForm();
+    $this->dispatch('satuan-saved');
   }
 
   public function render()

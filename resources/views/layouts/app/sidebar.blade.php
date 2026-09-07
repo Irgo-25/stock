@@ -79,7 +79,7 @@
   {{ $slot }}
 
   @persist('toast')
-  <flux:toast.group>
+  <flux:toast.group position="top-right" class="space-y-2">
     <flux:toast />
   </flux:toast.group>
   @endpersist

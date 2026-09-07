@@ -11,7 +11,7 @@
       <form wire:submit.prevent="save" class="space-y-4">
         <flux:field>
           <flux:label badge="required">Nama Satuan</flux:label>
-          <flux:input id="nama_satuan" placeholder="e.g. Pieces" wire:model="nama_satuan" />
+          <flux:input id="nama_satuan" placeholder="e.g. Pieces" wire:model="nama_satuan" autofocus />
           <flux-error for="nama_satuan" class="text-sm text-red-500">{{$errors->first('nama_satuan')}}</flux-error>
         </flux:field>
         <flux:field>

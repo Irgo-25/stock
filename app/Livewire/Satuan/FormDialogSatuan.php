@@ -3,6 +3,7 @@
 namespace App\Livewire\Satuan;
 
 use App\Models\Satuan;
+use Flux\Flux;
 use Livewire\Attributes\On;
 use Livewire\Component;
 
@@ -31,7 +32,7 @@ class FormDialogSatuan extends Component
       'kode_satuan.unique' => 'Kode Satuan sudah digunakan.',
     ];
   }
-  
+
   public function updatedModal($value)
   {
     if (!$value) {
@@ -72,11 +73,13 @@ class FormDialogSatuan extends Component
       $satuan->nama_satuan = $this->nama_satuan;
       $satuan->kode_satuan = $this->kode_satuan;
       $satuan->save();
+      Flux::toast('Satuan berhasil ditambahkan.', variant:'success');
     } else {
       $this->satuan->update([
         'nama_satuan' => $this->nama_satuan,
         'kode_satuan' => $this->kode_satuan,
       ]);
+      Flux::toast('Satuan berhasil diubah.', variant:'success');
     }
     $this->modal = false;
     $this->resetForm();

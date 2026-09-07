@@ -11,15 +11,73 @@ use Livewire\WithPagination;
 class IndexSatuan extends Component
 {
   use WithPagination;
-  #[Computed]
-  public function Satuans()
+
+  public $perPage = 5;
+  public $search = '';
+  public $sortColumn = 'nama_satuan';
+  public $sortDirection = 'asc';
+  public $deleteId;
+  public $deleteModal = false;
+
+  public function updatedPerPage()
   {
-    return Satuan::latest()->paginate(5);
+    $this->resetPage();
+  }
+  public function updatedSearch()
+  {
+    $this->resetPage();
+  }
+
+  public function toggleSort($column)
+  {
+    if (! in_array($column, ['nama_satuan', 'kode_satuan'], true)) {
+      return;
+    }
+
+    if ($this->sortColumn === $column) {
+      $this->sortDirection = $this->sortDirection === 'asc' ? 'desc' : 'asc';
+    } else {
+      $this->sortColumn = $column;
+      $this->sortDirection = 'asc';
+    }
+
+    $this->resetPage();
+    unset($this->satuans);
+  }
+
+  #[Computed]
+  public function satuans()
+  {
+    return Satuan::where('nama_satuan', 'like', "%{$this->search}%")
+      ->orderBy($this->sortColumn, $this->sortDirection)
+      ->paginate($this->perPage);
   }
   #[On('satuan-saved')]
   public function refreshTable()
   {
     unset($this->satuans);
+  }
+
+  public function confirmDelete($id)
+  {
+    $this->deleteId = $id;
+    $this->deleteModal = true;
+  }
+
+  public function deleteConfirmed()
+  {
+    $satuan = Satuan::findOrFail($this->deleteId);
+    $satuan->delete();
+
+    $this->deleteModal = false;
+    $this->deleteId = null;
+
+    unset($this->satuans);
+
+    if ($this->getPage() > 1 && $this->satuans->isEmpty()) {
+      $this->previousPage();
+      unset($this->satuans);
+    }
   }
 
   public function render()

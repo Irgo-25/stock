@@ -10,29 +10,76 @@
     </flux:button>
   </div>
   <flux:card class="mt-4">
-    <flux:table :paginate="$this->Satuans" bleed container:class="overflow-x-auto">
+    <div class="flex items-center gap-2 mb-2">
+      <div class="flex items-center gap-2">
+        <flux:label>Page</flux:label>
+        <flux:select class="w-20" wire:model.live="perPage" size="sm">
+          <flux:select.option value="5">5</flux:select.option>
+          <flux:select.option value="10">10</flux:select.option>
+          <flux:select.option value="25">25</flux:select.option>
+          <flux:select.option value="50">50</flux:select.option>
+        </flux:select>
+      </div>
+      <div class="w-40">
+        <flux:input placeholder="Cari satuan..." wire:model.live.debounce.900ms="search" size="sm" />
+      </div>
+    </div>
+    <flux:table :paginate="$this->satuans" bleed container:class="overflow-x-auto">
       <flux:table.columns sticky>
-        <flux:table.column>Nama Satuan</flux:table.column>
-        <flux:table.column>Kode Satuan</flux:table.column>
+        <flux:table.column>
+          <button type="button" class="flex items-center gap-1" wire:click="toggleSort('nama_satuan')">
+            Nama Satuan
+            @if ($sortColumn === 'nama_satuan')
+            <flux:icon :name="$sortDirection === 'asc' ? 'chevron-up' : 'chevron-down'" class="size-4" />
+            @endif
+          </button>
+        </flux:table.column>
+        <flux:table.column>
+          <button type="button" class="flex items-center gap-1" wire:click="toggleSort('kode_satuan')">
+            Kode Satuan
+            @if ($sortColumn === 'kode_satuan')
+            <flux:icon :name="$sortDirection === 'asc' ? 'chevron-up' : 'chevron-down'" class="size-4" />
+            @endif
+          </button>
+        </flux:table.column>
         <flux:table.column>Aksi</flux:table.column>
       </flux:table.columns>
 
       <flux:table.rows>
-        @foreach ($this->Satuans as $satuan)
+        @forelse ($this->satuans as $satuan)
         <flux:table.row wire:key="satuan-{{ $satuan->id }}" class="hover:bg-zinc-50">
           <flux:table.cell>{{ $satuan->nama_satuan }}</flux:table.cell>
           <flux:table.cell>{{ $satuan->kode_satuan }}</flux:table.cell>
           <flux:table.cell>
             <flux:button color="amber" variant="primary" align="center" size="sm" icon="pencil" tooltip="Edit Satuan"
-              wire:click="$dispatch('edit-satuan', { id: {{ $satuan->id }} })"/>
+              wire:click="$dispatch('edit-satuan', { id: {{ $satuan->id }} })" />
             <flux:button variant="danger" icon:align="center" size="sm" icon="trash" tooltip="Hapus Satuan"
-              wire:click="$dispatch('delete-satuan', { id: {{ $satuan->id }} })" wire:navigate />
+              wire:click="confirmDelete({{ $satuan->id }})" />
           </flux:table.cell>
         </flux:table.row>
-        @endforeach
+        @empty
+        <flux:table.row>
+          <flux:table.cell colspan="3" class="text-center text-zinc-500">
+            Tidak ada data satuan.
+          </flux:table.cell>
+        </flux:table.row>
+        @endforelse
       </flux:table.rows>
     </flux:table>
   </flux:card>
 
   <livewire:satuan.form-dialog-satuan />
+
+  <flux:modal wire:model="deleteModal" class="md:w-96">
+    <div class="space-y-6">
+      <div>
+        <flux:heading size="lg">Hapus Satuan?</flux:heading>
+        <flux:text class="mt-2">Data satuan yang dihapus tidak dapat dikembalikan.</flux:text>
+      </div>
+      <div class="flex justify-end gap-2">
+        <flux:button wire:click="$set('deleteModal', false)">Batal</flux:button>
+        <flux:button variant="danger" wire:click="deleteConfirmed">Hapus</flux:button>
+      </div>
+    </div>
+  </flux:modal>
 </div>

@@ -125,20 +125,10 @@ class FormDialogBarang extends Component
   }
   public function save(): void
   {
+    $this->validate();
     if ($this->mode === 'create') {
       $this->kode_barang = $this->generateCode();
     }
-
-    $this->validate();
-
-    if (collect($this->satuanTurunan)->contains(
-      fn($unit) => (int) $unit['satuan_id'] === (int) $this->satuanTerkecilId
-    )) {
-      $this->addError('satuanTurunan', 'Satuan turunan harus berbeda dari satuan terkecil.');
-
-      return;
-    }
-
     DB::transaction(function () {
       if ($this->mode === 'create') {
         $this->barang = Barang::create([

@@ -14,11 +14,14 @@ return new class extends Migration
     Schema::create('barangs', function (Blueprint $table) {
       $table->string('kode_barang', 10)->primary();
       $table->string('nama_barang');
-      $table->foreignId('satuan_id')->constrained('satuans');
+      $table->foreignId('satuan_id')->constrained('satuans')->restrictOnDelete();
       $table->integer('stok')->default(0);
       $table->foreignId('created_user')->constrained('users');
       $table->foreignId('updated_user')->nullable()->constrained('users');
       $table->timestamps();
+
+      $table->index('nama_barang');
+      $table->index('satuan_id');
     });
   }
 

@@ -3,6 +3,8 @@
 namespace App\Livewire\Satuan;
 
 use App\Models\Satuan;
+use Exception;
+use Flux\Flux;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\On;
 use Livewire\Component;
@@ -66,17 +68,23 @@ class IndexSatuan extends Component
 
   public function deleteConfirmed()
   {
-    $satuan = Satuan::findOrFail($this->deleteId);
-    $satuan->delete();
+    try {
+      $satuan = Satuan::findOrFail($this->deleteId);
+      $satuan->delete();
 
-    $this->deleteModal = false;
-    $this->deleteId = null;
+      $this->deleteModal = false;
+      $this->deleteId = null;
 
-    unset($this->satuans);
-
-    if ($this->getPage() > 1 && $this->satuans->isEmpty()) {
-      $this->previousPage();
       unset($this->satuans);
+
+      if ($this->getPage() > 1 && $this->satuans->isEmpty()) {
+        $this->previousPage();
+        unset($this->satuans);
+      }
+    } catch (Exception $e) {
+      if ($e->getCode() === '23000'){
+        return Flux::toast('Satuan tidak dapat dihapus karena masih digunakan di barang.', variant: 'danger');
+      }
     }
   }
 

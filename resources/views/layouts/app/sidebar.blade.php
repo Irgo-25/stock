@@ -18,8 +18,17 @@
         wire:navigate>
         {{ __('Dashboard') }}
       </flux:sidebar.item>
-      <flux:sidebar.item icon="archive-box-arrow-down" :href="route('barang')" :current="request()->routeIs('barang')" wire:navigate>
+      <flux:sidebar.item icon="archive-box-arrow-down" :href="route('barang')" :current="request()->routeIs('barang')"
+        wire:navigate>
         {{ __('Barang') }}
+      </flux:sidebar.item>
+      <flux:sidebar.item icon="document-plus" :href="route('barang-masuk')"
+        :current="request()->routeIs('barang-masuk')" wire:navigate>
+        {{ __('Barang Masuk') }}
+      </flux:sidebar.item>
+      <flux:sidebar.item icon="document-minus" :href="route('barang-keluar')"
+        :current="request()->routeIs('barang-keluar')" wire:navigate>
+        {{ __('Barang Keluar') }}
       </flux:sidebar.item>
       <flux:sidebar.group icon="cog-6-tooth" expandable heading="Master" class="grid">
         <flux:sidebar.item :href="route('satuan')" :current="request()->routeIs('satuan')" wire:navigate>

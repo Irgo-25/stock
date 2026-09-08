@@ -12,12 +12,12 @@
         <flux:field>
           <flux:label badge="required">Nama Satuan</flux:label>
           <flux:input id="nama_satuan" placeholder="e.g. Pieces" wire:model="nama_satuan" autofocus />
-          <flux-error for="nama_satuan" class="text-sm text-red-500">{{$errors->first('nama_satuan')}}</flux-error>
+          <flux:error name="nama_satuan" />
         </flux:field>
         <flux:field>
           <flux:label badge="required">Kode Satuan</flux:label>
           <flux:input id="kode_satuan" placeholder="e.g. PCS" wire:model="kode_satuan" />
-          <flux-error for="kode_satuan" class="text-sm text-red-500">{{$errors->first('kode_satuan')}}</flux-error>
+          <flux:error name="kode_satuan" />
         </flux:field>
 
         <div class="flex">

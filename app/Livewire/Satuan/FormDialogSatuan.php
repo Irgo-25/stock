@@ -17,14 +17,14 @@ class FormDialogSatuan extends Component
 
   public $kode_satuan;
 
-  protected function rules()
+  protected function rules(): array
   {
     return [
       'nama_satuan' => 'required|string|max:255',
       'kode_satuan' => 'required|string|max:255|unique:satuans,kode_satuan,' . ($this->satuan?->id ?? 'NULL') . ',id',
     ];
   }
-  protected function messages()
+  protected function messages(): array
   {
     return [
       'nama_satuan.required' => 'Nama Satuan harus diisi.',
@@ -73,13 +73,13 @@ class FormDialogSatuan extends Component
       $satuan->nama_satuan = $this->nama_satuan;
       $satuan->kode_satuan = $this->kode_satuan;
       $satuan->save();
-      Flux::toast('Satuan berhasil ditambahkan.', variant:'success');
+      Flux::toast('Satuan berhasil ditambahkan.', variant: 'success');
     } else {
       $this->satuan->update([
         'nama_satuan' => $this->nama_satuan,
         'kode_satuan' => $this->kode_satuan,
       ]);
-      Flux::toast('Satuan berhasil diubah.', variant:'success');
+      Flux::toast('Satuan berhasil diubah.', variant: 'success');
     }
     $this->modal = false;
     $this->resetForm();

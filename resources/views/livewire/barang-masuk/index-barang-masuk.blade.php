@@ -80,19 +80,19 @@
 			</flux:table.rows>
 		</flux:table>
 	</flux:card>
-
-	<livewire:barang-masuk.form-dialog-barang-masuk />
-
+  
+  
 	<flux:modal wire:model="deleteModal" class="md:w-96">
-		<div class="space-y-6">
-			<div>
-				<flux:heading size="lg">Hapus Barang Masuk?</flux:heading>
+    <div class="space-y-6">
+      <div>
+        <flux:heading size="lg">Hapus Barang Masuk?</flux:heading>
 				<flux:text class="mt-2">Data transaksi yang dihapus tidak dapat dikembalikan.</flux:text>
 			</div>
 			<div class="flex justify-end gap-2">
-				<flux:button wire:click="$set('deleteModal', false)">Batal</flux:button>
+        <flux:button wire:click="$set('deleteModal', false)">Batal</flux:button>
 				<flux:button variant="danger" wire:click="deleteConfirmed">Hapus</flux:button>
 			</div>
 		</div>
 	</flux:modal>
+  <livewire:barang-masuk.form-dialog-barang-masuk />
 </div>

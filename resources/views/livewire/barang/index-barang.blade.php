@@ -41,17 +41,17 @@
           </button>
         </flux:table.column>
         <flux:table.column>
-          <button type="button" class="flex items-center gap-1" wire:click="toggleSort('satuan')">
-            Satuan
-            @if ($sortColumn === 'satuan')
+          <button type="button" class="flex items-center gap-1" wire:click="toggleSort('stok')">
+            Stok
+            @if ($sortColumn === 'stok')
             <flux:icon :name="$sortDirection === 'asc' ? 'chevron-up' : 'chevron-down'" class="size-4" />
             @endif
           </button>
         </flux:table.column>
         <flux:table.column>
-          <button type="button" class="flex items-center gap-1" wire:click="toggleSort('stok')">
-            Stok
-            @if ($sortColumn === 'stok')
+          <button type="button" class="flex items-center gap-1" wire:click="toggleSort('satuan')">
+            Satuan
+            @if ($sortColumn === 'satuan')
             <flux:icon :name="$sortDirection === 'asc' ? 'chevron-up' : 'chevron-down'" class="size-4" />
             @endif
           </button>
@@ -63,8 +63,8 @@
         <flux:table.row wire:key="barang-{{ $barang->kode_barang }}" class="hover:bg-zinc-50">
           <flux:table.cell>{{ $barang->kode_barang }}</flux:table.cell>
           <flux:table.cell>{{ $barang->nama_barang }}</flux:table.cell>
-          <flux:table.cell>{{ $barang->satuan->nama_satuan }}</flux:table.cell>
           <flux:table.cell>{{ $barang->stok }}</flux:table.cell>
+          <flux:table.cell>{{ $barang->satuan->nama_satuan }}</flux:table.cell>
           <flux:table.cell>
             <flux:button color="amber" variant="primary" size="sm" icon="pencil" tooltip="Edit Barang"
               wire:click="$dispatch('edit-barang', { kodeBarang: '{{ $barang->kode_barang }}' })" />

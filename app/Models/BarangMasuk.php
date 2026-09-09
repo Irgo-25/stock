@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Models\Barang;
+use App\Models\Satuan;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
@@ -41,6 +42,6 @@ class BarangMasuk extends Model
 
     public function satuan(): BelongsTo
     {
-        return $this->belongsTo(Satuan::class);
+        return $this->belongsTo(Satuan::class, 'satuan_barang_id');
     }
 }

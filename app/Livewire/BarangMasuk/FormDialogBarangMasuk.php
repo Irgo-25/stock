@@ -7,7 +7,6 @@ use App\Models\BarangMasuk;
 use App\Models\BarangSatuan;
 use Carbon\Carbon;
 use Flux\Flux;
-use GuzzleHttp\Promise\Create;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Livewire\Attributes\On;
@@ -24,6 +23,9 @@ class FormDialogBarangMasuk extends Component
   public $jumlah_masuk;
   public $satuan_barang_id = null;
   public $satuanBarangs = [];
+  public $currentStock;
+  public $currentUnit;
+  public $totalStock;
   public $keterangan;
 
   public function updatedModal($value): void
@@ -39,7 +41,6 @@ class FormDialogBarangMasuk extends Component
       'tanggal_masuk' => 'required|date',
       'kode_barang' => 'required|exists:barangs,kode_barang',
       'jumlah_masuk' => 'required|integer|min:1',
-      'satuan_barang_id' => 'required|exists:barang_satuans,id',
       'keterangan' => 'nullable|string|max:255',
     ];
   }
@@ -57,14 +58,13 @@ class FormDialogBarangMasuk extends Component
       'jumlah_masuk.integer' => 'Jumlah masuk harus berupa angka.',
       'jumlah_masuk.min' => 'Jumlah masuk minimal 1.',
       'satuan_barang_id.required' => 'Satuan barang harus dipilih.',
-      'satuan_barang_id.exists' => 'Satuan barang yang dipilih tidak valid.',
       'keterangan.string' => 'Keterangan harus berupa teks.',
       'keterangan.max' => 'Keterangan maksimal 255 karakter.',
     ];
   }
   public function resetForm(): void
   {
-    $this->reset(['kode_transaksi', 'tanggal_masuk', 'kode_barang', 'jumlah_masuk', 'satuan_barang_id', 'keterangan']);
+    $this->reset(['kode_transaksi', 'tanggal_masuk', 'kode_barang', 'jumlah_masuk', 'satuan_barang_id', 'keterangan', 'currentStock', 'currentUnit', 'totalStock']);
     $this->satuanBarangs = [];
   }
   #[On('create-barang-masuk')]
@@ -81,7 +81,7 @@ class FormDialogBarangMasuk extends Component
     $lastTransaction = BarangMasuk::query()
       ->orderByDesc('kode_transaksi')
       ->value('kode_transaksi');
-    $nextNumber = $lastTransaction ? ((int) substr($lastTransaction, 3)) + 1 : 1;
+    $nextNumber = $lastTransaction ? ((int) substr($lastTransaction, 8)) + 1 : 1;
     return 'TM-' . Carbon::now()->format('Y') . '-' . str_pad($nextNumber, 7, '0', STR_PAD_LEFT);
   }
   public function updatedKodeBarang($kodeBarang)
@@ -98,6 +98,16 @@ class FormDialogBarangMasuk extends Component
         'is_satuan_terkecil' => $barangSatuan->is_satuan_terkecil
       ])
       ->all();
+
+    $barang = Barang::query()
+      ->with('satuan:id,nama_satuan')
+      ->where('kode_barang', $kodeBarang)
+      ->first();
+
+    $this->currentStock = $barang?->stok ?? 0;
+    $this->currentUnit = $barang?->satuan?->nama_satuan ?? '-';
+    $this->totalStock = $this->currentStock;
+    $this->updateTotalStockPreview();
   }
   public function getSelectedSatuanKonversi(): ?int
   {
@@ -107,6 +117,33 @@ class FormDialogBarangMasuk extends Component
       ->first();
 
     return $barangSatuan->konversi_ke_satuan_terkecil;
+  }
+
+  public function updatedJumlahMasuk($value): void
+  {
+    $this->updateTotalStockPreview();
+  }
+
+  public function updatedSatuanBarangId($value): void
+  {
+    $this->updateTotalStockPreview();
+  }
+
+  protected function updateTotalStockPreview(): void
+  {
+    if (! $this->kode_barang || ! $this->satuan_barang_id || ! is_numeric($this->jumlah_masuk)) {
+      $this->totalStock = $this->currentStock ?? 0;
+      return;
+    }
+
+    $konversi = $this->getSelectedSatuanKonversi();
+
+    if ($konversi === null) {
+      $this->totalStock = $this->currentStock ?? 0;
+      return;
+    }
+
+    $this->totalStock = ($this->currentStock ?? 0) + ((int) $this->jumlah_masuk * $konversi);
   }
 
   public function save()
@@ -131,9 +168,7 @@ class FormDialogBarangMasuk extends Component
           'keterangan' => $this->keterangan,
           'created_user' => Auth::id(),
         ]);
-        $this->barangMasuk->barang()->update([
-          'stok' => $jumlahDalamSatuanTerkecil,
-        ]);
+        $this->barangMasuk->barang()->increment('stok', $jumlahDalamSatuanTerkecil);
       }
       Flux::toast(
         $this->mode === 'create' ? 'Barang berhasil ditambahkan.' : 'Barang berhasil diubah.',

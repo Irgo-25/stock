@@ -30,6 +30,14 @@
         :current="request()->routeIs('barang-keluar')" wire:navigate>
         {{ __('Barang Keluar') }}
       </flux:sidebar.item>
+      <flux:sidebar.item icon="clipboard-document-check" :href="route('stock-opname')"
+        :current="request()->routeIs('stock-opname')" wire:navigate>
+        {{ __('Stock Opname') }}
+      </flux:sidebar.item>
+      <flux:sidebar.item icon="document-chart-bar" :href="route('laporan')" :current="request()->routeIs('laporan')"
+        wire:navigate>
+        {{ __('Laporan') }}
+      </flux:sidebar.item>
       <flux:sidebar.group icon="cog-6-tooth" expandable heading="Master" class="grid">
         <flux:sidebar.item :href="route('satuan')" :current="request()->routeIs('satuan')" wire:navigate>
           {{ __('Satuan') }}

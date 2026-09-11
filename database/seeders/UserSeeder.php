@@ -14,9 +14,24 @@ class UserSeeder extends Seeder
     public function run(): void
     {
         User::create([
+            'name' => 'admin',
+            'email' => 'admin@ncf.co.id',
+            'password' => bcrypt('admin'),
+        ]);
+        User::create([
+            'name' => 'wira',
+            'email' => 'wira_budi@ncf.co,id',
+            'password' => bcrypt('admin'),
+        ]);
+        User::create([
+            'name' => 'tria',
+            'email' => 'tri@ncf.co.id',
+            'password' => bcrypt('admin'),
+        ]);
+        User::create([
             'name' => 'Irgo',
-            'email' => 'irgo@gmail.com',
-            'password' => bcrypt('password'),
+            'email' => 'irgo@ncf.co.id',
+            'password' => bcrypt('admin'),
         ]);
     }
 }

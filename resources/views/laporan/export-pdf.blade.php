@@ -296,16 +296,6 @@
       </div>
     </div>
   </header>
-
-  <footer>
-    <div class="footer-inner">
-      <div class="footer-left">
-        Dokumen ini dihasilkan otomatis oleh sistem &mdash; sah tanpa cap basah jika telah ditandatangani.
-      </div>
-      <div class="footer-right page-number"></div>
-    </div>
-  </footer>
-
   <main>
     <p class="report-title">Laporan {{ $reportLabel ?? 'Inventori' }}</p>
     <p class="report-subtitle">Rekap transaksi {{ strtolower($reportLabel ?? 'inventori') }} berdasarkan periode yang
@@ -385,7 +375,14 @@
       </div>
     </div>
   </main>
-
+  <footer>
+    <div class="footer-inner">
+      <div class="footer-left">
+        Dokumen ini dihasilkan otomatis oleh sistem &mdash; sah tanpa cap basah jika telah ditandatangani.
+      </div>
+      <div class="footer-right page-number"></div>
+    </div>
+  </footer>
 </body>
 
 </html>

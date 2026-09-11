@@ -30,6 +30,11 @@ class IndexLaporan extends Component
     }
   }
 
+  public function updatedSearch($value): void
+  {
+    $this->search = $this->sanitizeValue($value);
+  }
+
   public function getReportLabel(): string
   {
     return match ($this->reportType) {
@@ -69,6 +74,17 @@ class IndexLaporan extends Component
       ->get();
 
     foreach ($barangMasuk as $item) {
+      $item->kode_transaksi = $this->sanitizeValue($item->kode_transaksi);
+      $item->kode_barang = $this->sanitizeValue($item->kode_barang);
+      $item->keterangan = $this->sanitizeValue($item->keterangan);
+
+      if ($item->barang) {
+        $item->barang->nama_barang = $this->sanitizeValue($item->barang->nama_barang);
+      }
+      if ($item->satuan) {
+        $item->satuan->nama_satuan = $this->sanitizeValue($item->satuan->nama_satuan);
+      }
+
       $rows[] = [
         'tanggal' => $item->tanggal_masuk?->toDateString(),
         'referensi' => $item->kode_transaksi,
@@ -104,6 +120,17 @@ class IndexLaporan extends Component
       ->get();
 
     foreach ($barangKeluar as $item) {
+      $item->kode_transaksi = $this->sanitizeValue($item->kode_transaksi);
+      $item->kode_barang = $this->sanitizeValue($item->kode_barang);
+      $item->keterangan = $this->sanitizeValue($item->keterangan);
+
+      if ($item->barang) {
+        $item->barang->nama_barang = $this->sanitizeValue($item->barang->nama_barang);
+      }
+      if ($item->satuan) {
+        $item->satuan->nama_satuan = $this->sanitizeValue($item->satuan->nama_satuan);
+      }
+
       $rows[] = [
         'tanggal' => $item->tanggal_keluar?->toDateString(),
         'referensi' => $item->kode_transaksi,
@@ -143,6 +170,18 @@ class IndexLaporan extends Component
       ->get();
 
     foreach ($stockOpname as $item) {
+      $item->kode_barang = $this->sanitizeValue($item->kode_barang);
+      $item->keterangan = $this->sanitizeValue($item->keterangan);
+
+      if ($item->barang) {
+        $item->barang->nama_barang = $this->sanitizeValue($item->barang->nama_barang);
+      }
+      if ($item->stockOpname) {
+        $item->stockOpname->nama_opname = $this->sanitizeValue($item->stockOpname->nama_opname);
+        $item->stockOpname->status = $this->sanitizeValue($item->stockOpname->status);
+        $item->stockOpname->keterangan = $this->sanitizeValue($item->stockOpname->keterangan);
+      }
+
       $rows[] = [
         'tanggal' => $item->stockOpname?->tanggal_opname?->toDateString(),
         'referensi' => $item->stockOpname?->nama_opname,
@@ -161,7 +200,7 @@ class IndexLaporan extends Component
 
   public function exportExcel()
   {
-    $rows = $this->buildRows();
+    $rows = $this->sanitizeRows($this->buildRows());
 
     $spreadsheet = new Spreadsheet();
     $sheet = $spreadsheet->getActiveSheet();
@@ -216,32 +255,42 @@ class IndexLaporan extends Component
 
   public function exportPdf()
   {
-    $rows = $this->normalizePdfData($this->buildRows());
+    $rows = $this->sanitizeRows($this->buildRows());
 
-    $pdf = Pdf::loadView('laporan.export-pdf', [
+    $htmlString = view('laporan.export-pdf', [
       'rows' => $rows,
-      'startDate' => $this->normalizePdfValue($this->startDate),
-      'endDate' => $this->normalizePdfValue($this->endDate),
-      'reportLabel' => $this->normalizePdfValue($this->getReportLabel()),
-      'reportType' => $this->normalizePdfValue($this->reportType),
-    ])->setPaper('A4', 'landscape')
+      'startDate' => $this->sanitizeValue($this->startDate),
+      'endDate' => $this->sanitizeValue($this->endDate),
+      'reportLabel' => $this->sanitizeValue($this->getReportLabel()),
+      'reportType' => $this->sanitizeValue($this->reportType),
+    ])->render();
+
+    $htmlString = $this->sanitizeValue($htmlString);
+
+    $pdf = Pdf::loadHTML($htmlString)
+      ->setPaper('A4', 'landscape')
       ->setOption('defaultFont', 'DejaVu Sans');
 
-    return $pdf->download('laporan-' . str($this->reportType)->slug('-') . '-' . now()->format('YmdHis') . '.pdf');
+    $fileName = 'laporan-' . str($this->reportType)->slug('-') . '-' . now()->format('YmdHis') . '.pdf';
+
+    return response()->streamDownload(
+      fn() => print($pdf->output()),
+      $fileName
+    );
   }
 
-  protected function normalizePdfData(array $rows): array
+  protected function sanitizeRows(array $rows): array
   {
     return array_map(function (array $row): array {
       foreach ($row as $key => $value) {
-        $row[$key] = $this->normalizePdfValue($value);
+        $row[$key] = $this->sanitizeValue($value);
       }
 
       return $row;
     }, $rows);
   }
 
-  protected function normalizePdfValue(mixed $value): mixed
+  protected function sanitizeValue(mixed $value): mixed
   {
     if ($value === null || is_bool($value) || is_int($value) || is_float($value)) {
       return $value;
@@ -249,12 +298,12 @@ class IndexLaporan extends Component
 
     $text = (string) $value;
 
-    if (preg_match('//u', $text) === false) {
-      $text = iconv('UTF-8', 'UTF-8//IGNORE', $text) ?: '';
+    if (!mb_check_encoding($text, 'UTF-8')) {
+      $previous = mb_substitute_character();
+      mb_substitute_character('none');
+      $text = mb_convert_encoding($text, 'UTF-8', 'UTF-8');
+      mb_substitute_character($previous);
     }
-
-    $text = preg_replace('/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/u', '', $text) ?? $text;
-    $text = preg_replace('/[\x{2028}\x{2029}]/u', ' ', $text) ?? $text;
 
     return $text;
   }

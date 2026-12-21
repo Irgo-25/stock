@@ -2,15 +2,15 @@
   <flux:modal wire:model="modal" class="w-full max-w-4xl">
     <div class="space-y-5 rounded-3xl p-2 sm:p-3">
       <div
-        class="overflow-hidden rounded-2xl bg-linear-to-r from-rose-600 via-orange-500 to-yellow-500 p-5 text-white shadow-lg shadow-indigo-500/20">
+        class="overflow-hidden rounded-2xl bg-linear-to-r from-rose-600 via-orange-500 to-yellow-500 py-2 px-4 text-white shadow-lg shadow-indigo-500/20">
         <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <flux:heading size="lg" class="mt-2 text-white">
+            <flux:heading size="lg" class="mt-1 text-white">
               {{ $mode === 'create' ? 'Tambah Barang Keluar' : 'Edit Barang Keluar' }}
             </flux:heading>
           </div>
         </div>
-        <flux:text class="mt-3 text-sm text-indigo-100">
+        <flux:text class="mt-1 text-sm text-indigo-100">
           {{ $mode === 'create' ? 'Lengkapi data barang keluar' : 'Perbarui data barang keluar yang sudah ada.' }}
         </flux:text>
       </div>

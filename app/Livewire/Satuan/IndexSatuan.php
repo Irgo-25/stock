@@ -21,6 +21,13 @@ class IndexSatuan extends Component
   public $deleteId;
   public $deleteModal = false;
 
+  public function mount()
+  {
+    abort_unless(
+      auth()->user()->hasRole(['Administrator', 'Supervisor']),
+      403
+    );
+  }
   public function updatedPerPage()
   {
     $this->resetPage();
@@ -50,7 +57,9 @@ class IndexSatuan extends Component
   #[Computed]
   public function satuans()
   {
-    return Satuan::where('nama_satuan', 'like', "%{$this->search}%")
+    return Satuan::when($this->search, function($q){
+      $q->where('nama_satuan', 'like', "{$this->search}%");
+    })
       ->orderBy($this->sortColumn, $this->sortDirection)
       ->paginate($this->perPage);
   }
@@ -82,7 +91,7 @@ class IndexSatuan extends Component
         unset($this->satuans);
       }
     } catch (Exception $e) {
-      if ($e->getCode() === '23000'){
+      if ($e->getCode() === '23000') {
         return Flux::toast('Satuan tidak dapat dihapus karena masih digunakan di barang.', variant: 'danger');
       }
     }

@@ -23,6 +23,10 @@ class IndexStockOpname extends Component
 
   public function mount(): void
   {
+    abort_unless(
+      auth()->user()->hasRole('Administrator'),
+      403
+    );
     $this->formTanggalOpname = Carbon::today()->format('Y-m-d');
   }
 

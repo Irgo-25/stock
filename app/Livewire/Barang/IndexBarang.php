@@ -15,11 +15,18 @@ class IndexBarang extends Component
 
   public $perPage = 5;
   public $search = '';
-  public $sortColumn = 'nama_barang';
-  public $sortDirection = 'asc';
+  public $sortBy = 'kode_barang';
+  public $sortDirection = 'desc';
   public $deleteKodeBarang;
   public $deleteModal = false;
 
+  public function mount()
+  {
+    abort_unless(
+      auth()->user()->hasRole(['Administrator', 'Staff', 'Supervisor']),
+      403
+    );
+  }
   public function updatedPerPage()
   {
     $this->resetPage();
@@ -30,17 +37,17 @@ class IndexBarang extends Component
     $this->resetPage();
   }
 
-  public function toggleSort($column)
+  public function sort($column)
   {
     if (! in_array($column, ['kode_barang', 'nama_barang', 'satuan', 'stok'], true)) {
       return;
     }
 
-    if ($this->sortColumn === $column) {
+    if ($this->sortBy === $column) {
       $this->sortDirection = $this->sortDirection === 'asc' ? 'desc' : 'asc';
     } else {
-      $this->sortColumn = $column;
-      $this->sortDirection = 'asc';
+      $this->sortBy = $column;
+      $this->sortDirection = 'desc';
     }
 
     $this->resetPage();
@@ -51,17 +58,20 @@ class IndexBarang extends Component
   public function barangs()
   {
     $query = Barang::with('satuan')
-      ->where('nama_barang', 'like', "%{$this->search}%")
-      ->orWhere('kode_barang', 'like', "%{$this->search}%");
+      ->when($this->search, function ($query) {
+        $query->where('nama_barang', 'like', "{$this->search}%")
+          ->orWhere('kode_barang', 'like', "{$this->search}%");
+      });
 
-    if ($this->sortColumn === 'satuan') {
+
+    if ($this->sortBy === 'satuan') {
       $query->orderBy(
         Satuan::select('nama_satuan')
           ->whereColumn('satuans.id', 'barangs.satuan_id'),
         $this->sortDirection,
       );
     } else {
-      $query->orderBy($this->sortColumn, $this->sortDirection);
+      $query->orderBy($this->sortBy, $this->sortDirection);
     }
 
     return $query->paginate($this->perPage);
@@ -75,6 +85,10 @@ class IndexBarang extends Component
 
   public function confirmDelete($kodeBarang)
   {
+    abort_unless(
+      auth()->user()->hasRole(['Administrator', 'Supervisor']),
+      403
+    );
     $this->deleteKodeBarang = $kodeBarang;
     $this->deleteModal = true;
   }

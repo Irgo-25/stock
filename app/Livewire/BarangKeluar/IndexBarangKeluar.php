@@ -15,11 +15,18 @@ class IndexBarangKeluar extends Component
 
   public $perPage = 5;
   public $search = '';
-  public $sortColumn = 'tanggal_keluar';
+  public $sortBy = 'tanggal_keluar';
   public $sortDirection = 'desc';
   public $deleteKodeTransaksi;
   public $deleteModal = false;
 
+  public function mount()
+  {
+    abort_unless(
+      auth()->user()->hasRole(['Administrator', 'Supervisor', 'Staff']),
+      403
+    );
+  }
   public function updatedPerPage()
   {
     $this->resetPage();
@@ -30,16 +37,16 @@ class IndexBarangKeluar extends Component
     $this->resetPage();
   }
 
-  public function toggleSort($column)
+  public function sort($column)
   {
     if (! in_array($column, ['kode_transaksi', 'tanggal_keluar', 'kode_barang', 'jumlah_keluar', 'satuan_id'], true)) {
       return;
     }
 
-    if ($this->sortColumn === $column) {
+    if ($this->sortBy === $column) {
       $this->sortDirection = $this->sortDirection === 'asc' ? 'desc' : 'asc';
     } else {
-      $this->sortColumn = $column;
+      $this->sortBy = $column;
       $this->sortDirection = 'asc';
     }
 
@@ -51,7 +58,7 @@ class IndexBarangKeluar extends Component
   public function barangKeluars()
   {
     $query = BarangKeluar::with(['barang', 'satuan'])
-      ->where(function ($query) {
+      ->when($this->search, function ($query) {
         $query->where('kode_transaksi', 'like', "%{$this->search}%")
           ->orWhere('kode_barang', 'like', "%{$this->search}%")
           ->orWhere('keterangan', 'like', "%{$this->search}%")
@@ -60,14 +67,14 @@ class IndexBarangKeluar extends Component
           });
       });
 
-    if ($this->sortColumn === 'satuan_id') {
+    if ($this->sortBy === 'satuan_id') {
       $query->orderBy(
         Satuan::select('nama_satuan')
           ->whereColumn('satuans.id', 'barang_keluar.satuan_id'),
         $this->sortDirection,
       );
     } else {
-      $query->orderBy($this->sortColumn, $this->sortDirection);
+      $query->orderBy($this->sortBy, $this->sortDirection);
     }
 
     return $query->paginate($this->perPage);
@@ -81,6 +88,10 @@ class IndexBarangKeluar extends Component
 
   public function confirmDelete($kodeTransaksi)
   {
+    abort_unless(
+      auth()->user()->hasRole(['Administrator', 'Supervisor',]),
+      403
+    );
     $this->deleteKodeTransaksi = $kodeTransaksi;
     $this->deleteModal = true;
   }

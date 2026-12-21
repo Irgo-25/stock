@@ -35,4 +35,9 @@ class Barang extends Model
   {
     return $this->hasMany(BarangSatuan::class, 'kode_barang', 'kode_barang');
   }
+
+  public function stockMovements(): HasMany
+  {
+    return $this->hasMany(StockMovement::class, 'kode_barang', 'kode_barang');
+  }
 }

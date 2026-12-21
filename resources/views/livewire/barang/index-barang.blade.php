@@ -2,8 +2,8 @@
   <h1 class="text-2xl font-semibold">Daftar Barang</h1>
   <p class="text-sm text-zinc-500 mt-1">Kelola data barang.</p>
   <div class="flex justify-end">
-    <flux:button tooltip="Tambah Barang" variant="primary" size="sm" icon="plus" wire:click="$dispatch('create-barang')"
-      wire:loading.attr="disabled">
+    <flux:button tooltip="Tambah Barang" variant="primary" size="sm" icon="plus"
+      wire:click="$dispatch('create-barang')">
       Tambah Barang
     </flux:button>
   </div>
@@ -24,37 +24,17 @@
     </div>
     <flux:table :paginate="$this->barangs" bleed container:class="overflow-x-auto">
       <flux:table.columns sticky>
-        <flux:table.column>
-          <button type="button" class="flex items-center gap-1" wire:click="toggleSort('kode_barang')">
-            Kode Barang
-            @if ($sortColumn === 'kode_barang')
-            <flux:icon :name="$sortDirection === 'asc' ? 'chevron-up' : 'chevron-down'" class="size-4" />
-            @endif
-          </button>
+        <flux:table.column sortable :sorted="$sortBy === 'kode_barang'" :direction="$sortDirection" wire:click="sort('kode_barang')">
+          Kode Barang
         </flux:table.column>
-        <flux:table.column>
-          <button type="button" class="flex items-center gap-1" wire:click="toggleSort('nama_barang')">
-            Nama Barang
-            @if ($sortColumn === 'nama_barang')
-            <flux:icon :name="$sortDirection === 'asc' ? 'chevron-up' : 'chevron-down'" class="size-4" />
-            @endif
-          </button>
+        <flux:table.column sortable :sorted="$sortBy === 'nama_barang'" :direction="$sortDirection" wire:click="sort('nama_barang')">
+          Nama Barang
         </flux:table.column>
-        <flux:table.column>
-          <button type="button" class="flex items-center gap-1" wire:click="toggleSort('stok')">
-            Stok
-            @if ($sortColumn === 'stok')
-            <flux:icon :name="$sortDirection === 'asc' ? 'chevron-up' : 'chevron-down'" class="size-4" />
-            @endif
-          </button>
+        <flux:table.column sortable :sorted="$sortBy === 'stok'" :direction="$sortDirection" wire:click="sort('stok')">
+          Stok
         </flux:table.column>
-        <flux:table.column>
-          <button type="button" class="flex items-center gap-1" wire:click="toggleSort('satuan')">
-            Satuan
-            @if ($sortColumn === 'satuan')
-            <flux:icon :name="$sortDirection === 'asc' ? 'chevron-up' : 'chevron-down'" class="size-4" />
-            @endif
-          </button>
+        <flux:table.column sortable :sorted="$sortBy === 'satuan'" :direction="$sortDirection" wire:click="sort('satuan')">
+          Satuan
         </flux:table.column>
         <flux:table.column>Aksi</flux:table.column>
       </flux:table.columns>

@@ -43,6 +43,7 @@ class FormDialogBarangKeluar extends Component
       'kode_barang' => 'required|exists:barangs,kode_barang',
       'jumlah_keluar' => 'required|integer|min:1',
       'keterangan' => 'nullable|string|max:255',
+      'satuan_barang_id' => 'required|integer'
     ];
   }
 
@@ -70,17 +71,6 @@ class FormDialogBarangKeluar extends Component
     $this->reset(['kode_transaksi', 'tanggal_keluar', 'kode_barang', 'jumlah_keluar', 'satuan_barang_id', 'keterangan', 'currentStock', 'currentUnit', 'totalStock']);
     $this->satuanBarangs = [];
   }
-
-  #[On('create-barang-keluar')]
-  public function createBarangKeluar()
-  {
-    $this->resetForm();
-    $this->kode_transaksi = $this->generateCodeTransaction();
-    $this->tanggal_keluar = Carbon::today()->format('Y-m-d');
-    $this->mode = 'create';
-    $this->modal = true;
-  }
-
   public function generateCodeTransaction()
   {
     $lastTransaction = BarangKeluar::query()
@@ -117,15 +107,33 @@ class FormDialogBarangKeluar extends Component
     $this->totalStock = $this->currentStock;
     $this->updateTotalStockPreview();
   }
-
+  protected function loadSatuanBarangs()
+  {
+    if (!$this->kode_barang) {
+      $this->satuanBarangs = [];
+      $this->satuan_barang_id = null;
+    }
+    $this->satuanBarangs = BarangSatuan::query()
+      ->with('satuan:id,nama_satuan')
+      ->where('kode_barang', $this->kode_barang)
+      ->get()
+      ->map(fn(BarangSatuan $barangSatuan) => [
+        'id' => $barangSatuan->satuan_id,
+        'nama_satuan' => $barangSatuan->satuan?->nama_satuan,
+        'konversi' => $barangSatuan->konversi_ke_satuan_terkecil,
+        'is_satuan_terkecil' => $barangSatuan->is_satuan_terkecil
+      ])
+      ->all();
+  }
   public function getSelectedSatuanKonversi(): ?int
   {
-    $barangSatuan = BarangSatuan::query()
+    if (!$this->kode_barang || !$this->satuan_barang_id) {
+      return null;
+    }
+    return BarangSatuan::query()
       ->where('kode_barang', $this->kode_barang)
       ->where('satuan_id', $this->satuan_barang_id)
-      ->first();
-
-    return $barangSatuan?->konversi_ke_satuan_terkecil;
+      ->value('konversi_ke_satuan_terkecil');
   }
 
   public function updatedJumlahKeluar($value): void
@@ -140,21 +148,56 @@ class FormDialogBarangKeluar extends Component
 
   protected function updateTotalStockPreview(): void
   {
-    if (! $this->kode_barang || ! $this->satuan_barang_id || ! is_numeric($this->jumlah_keluar)) {
+    if (!$this->kode_barang) {
+      $this->totalStock = 0;
+      return;
+    }
+    if (!$this->satuan_barang_id) {
       $this->totalStock = $this->currentStock ?? 0;
-      $this->clearValidation('jumlah_keluar');
       return;
     }
 
-    $konversi = $this->getSelectedSatuanKonversi();
-
-    if ($konversi === null) {
+    if (! is_numeric($this->jumlah_keluar) || $this->jumlah_keluar < 1) {
       $this->totalStock = $this->currentStock ?? 0;
-      $this->clearValidation('jumlah_keluar');
       return;
     }
 
-    $this->totalStock = ($this->currentStock ?? 0) - ((int) $this->jumlah_keluar * $konversi);
+    $konversiBaru = $this->getSelectedSatuanKonversi();
+
+    if ($konversiBaru === null) {
+      $this->totalStock = $this->currentStock ?? 0;
+      return;
+    }
+    $jumlahBaruDalamSatuanTerkecil = (int)$this->jumlah_keluar * $konversiBaru;
+
+    if ($this->mode === "create") {
+      $this->totalStock = ($this->currentStock ?? 0) - $jumlahBaruDalamSatuanTerkecil;
+      return;
+    }
+
+    if (!$this->barangKeluar) {
+      $this->totalStock = ($this->currentStock ?? 0)  - $jumlahBaruDalamSatuanTerkecil;
+      return;
+    }
+    $kodeBarangLama = $this->barangKeluar->kode_barang;
+    $satuanLama = $this->barangKeluar->satuan_barang_id;
+    $jumlahKeluarLama = $this->barangKeluar->jumlah_keluar;
+
+    $konversiLama = BarangSatuan::query()
+      ->where('kode_barang', $kodeBarangLama)
+      ->where('satuan_id', $satuanLama)
+      ->value('konversi_ke_satuan_terkecil');
+    if ($konversiLama == null) {
+      $this->totalStock = $this->currentStock ?? 0;
+      return;
+    }
+    $jumlahKeluarLamaDalamSatuanTerkecil = (int) $jumlahKeluarLama * $konversiLama;
+
+    if ($kodeBarangLama == $this->kode_barang) {
+      $this->totalStock = ($this->currentStock ?? 0) + $jumlahKeluarLamaDalamSatuanTerkecil - $jumlahBaruDalamSatuanTerkecil;
+      return;
+    }
+    $this->totalStock = ($this->currentStock ?? 0) - $jumlahBaruDalamSatuanTerkecil;
 
     if ($this->totalStock < 0) {
       $this->addError('jumlah_keluar', 'Stok barang tidak cukup. Jumlah keluar melebihi stok tersedia.');
@@ -162,6 +205,43 @@ class FormDialogBarangKeluar extends Component
     }
 
     $this->clearValidation('jumlah_keluar');
+  }
+
+  #[On('create-barang-keluar')]
+  public function createBarangKeluar()
+  {
+    $this->resetForm();
+    $this->kode_transaksi = $this->generateCodeTransaction();
+    $this->tanggal_keluar = Carbon::today()->format('Y-m-d');
+    $this->mode = 'create';
+    $this->modal = true;
+  }
+  #[On('edit-barang-keluar')]
+  public function editBarangMasuk($kodeTransaksi)
+  {
+    abort_unless(
+      auth()->user()->hasRole(['Administrator', 'Supervisor']),
+      403
+    );
+    $barangKeluar = BarangKeluar::findOrFail($kodeTransaksi);
+    $this->barangKeluar = $barangKeluar;
+    $this->mode = 'edit';
+    $this->kode_transaksi = $barangKeluar->kode_transaksi;
+    $this->tanggal_keluar = Carbon::parse($barangKeluar->tanggal_masuk)
+      ->format('Y-m-d');
+    $this->kode_barang = $barangKeluar->kode_barang;
+    $this->loadSatuanBarangs();
+    $this->satuan_barang_id = $barangKeluar->satuan_barang_id;
+    $this->jumlah_keluar = $barangKeluar->jumlah_keluar;
+    $this->keterangan = $barangKeluar->keterangan;
+    $barang = Barang::query()
+      ->with('satuan:id,nama_satuan')
+      ->where('kode_barang', $this->kode_barang)
+      ->first();
+    $this->currentStock = $barang?->stok ?? 0;
+    $this->currentUnit = $barang?->satuan?->nama_satuan ?? '-';
+    $this->updateTotalStockPreview();
+    $this->modal = true;
   }
 
   public function save()

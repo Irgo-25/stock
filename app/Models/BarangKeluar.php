@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\MorphMany;
 
 class BarangKeluar extends Model
 {
@@ -41,5 +42,9 @@ class BarangKeluar extends Model
   public function satuan(): BelongsTo
   {
     return $this->belongsTo(Satuan::class, 'satuan_barang_id');
+  }
+  public function stockMovements(): MorphMany
+  {
+    return $this->morphMany(StockMovement::class, 'reference');
   }
 }

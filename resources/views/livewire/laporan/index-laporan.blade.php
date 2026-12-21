@@ -2,7 +2,9 @@
   <h1 class="text-2xl font-semibold">Laporan {{ $reportLabel }}</h1>
   <p class="text-sm text-zinc-500 mt-1">Kelola dan ekspor laporan {{ strtolower($reportLabel) }} sesuai periode dan
     pencarian.</p>
-
+   @if (session('laporan_message'))
+     <div class="alert">{{ session('laporan_message') }}</div>
+   @endif
   <flux:card class="mt-4 p-4">
     <div class="flex flex-wrap gap-2 mb-4">
       <flux:button variant="{{ $reportType === 'barang-masuk' ? 'primary' : 'outline' }}"
@@ -35,8 +37,8 @@
     </div>
 
     <div class="mt-4 flex justify-end gap-2">
-      <flux:button variant="primary" wire:click="exportExcel">Export Excel</flux:button>
-      <flux:button variant="outline" wire:click="exportPdf">Export PDF</flux:button>
+      <flux:button variant="primary" wire:loading.attr="disabled" wire:click="exportExcel">Export Excel</flux:button>
+      <flux:button variant="outline" wire:loading.attr="disabled" wire:click="exportPdf">Export PDF</flux:button>
     </div>
   </flux:card>
 
@@ -101,5 +103,6 @@
         @endforelse
       </flux:table.rows>
     </flux:table>
+    {{ $rows->links() }}
   </flux:card>
 </div>

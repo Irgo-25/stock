@@ -89,6 +89,10 @@ class FormDialogBarang extends Component
   #[On('edit-barang')]
   public function editBarang($kodeBarang): void
   {
+    abort_unless(
+      auth()->user()->hasRole(['Administrator', 'Supervisor']),
+      403
+    );
     $barang = Barang::findOrFail($kodeBarang);
     $this->barang = $barang;
     $this->mode = 'edit';

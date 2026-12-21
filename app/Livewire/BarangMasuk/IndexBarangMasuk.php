@@ -11,96 +11,107 @@ use Livewire\WithPagination;
 
 class IndexBarangMasuk extends Component
 {
-    use WithPagination;
+  use WithPagination;
 
-    public $perPage = 5;
-    public $search = '';
-    public $sortColumn = 'tanggal_masuk';
-    public $sortDirection = 'desc';
-    public $deleteKodeTransaksi;
-    public $deleteModal = false;
+  public $perPage = 5;
+  public $search = '';
+  public $sortBy = 'kode_transaksi';
+  public $sortDirection = 'desc';
+  public $deleteKodeTransaksi;
+  public $deleteModal = false;
 
-    public function updatedPerPage()
-    {
-        $this->resetPage();
+  public function mount()
+  {
+    abort_unless(
+      auth()->user()->hasRole(['Administrator', 'Supervisor', 'Staff']),
+      403
+    );
+  }
+  public function updatedPerPage()
+  {
+    $this->resetPage();
+  }
+
+  public function updatedSearch()
+  {
+    $this->resetPage();
+  }
+
+  public function sort($column)
+  {
+    if (! in_array($column, ['kode_transaksi', 'tanggal_masuk', 'kode_barang', 'jumlah_masuk', 'satuan_id'], true)) {
+      return;
     }
 
-    public function updatedSearch()
-    {
-        $this->resetPage();
+    if ($this->sortBy === $column) {
+      $this->sortDirection = $this->sortDirection === 'asc' ? 'desc' : 'asc';
+    } else {
+      $this->sortBy = $column;
+      $this->sortDirection = 'desc';
     }
 
-    public function toggleSort($column)
-    {
-        if (! in_array($column, ['kode_transaksi', 'tanggal_masuk', 'kode_barang', 'jumlah_masuk', 'satuan_id'], true)) {
-            return;
-        }
+    $this->resetPage();
+    unset($this->barangMasuks);
+  }
 
-        if ($this->sortColumn === $column) {
-            $this->sortDirection = $this->sortDirection === 'asc' ? 'desc' : 'asc';
-        } else {
-            $this->sortColumn = $column;
-            $this->sortDirection = 'asc';
-        }
+  #[Computed]
+  public function barangMasuks()
+  {
+    $query = BarangMasuk::with(['barang', 'satuan'])
+      ->when($this->search, function ($query) {
+        $query->where('kode_transaksi', 'like', "{$this->search}%")
+          ->orWhere('kode_barang', 'like', "{$this->search}%")
+          ->orWhere('keterangan', 'like', "{$this->search}%")
+          ->orWhereHas('barang', function ($query) {
+            $query->where('nama_barang', 'like', "{$this->search}%");
+          });
+      });
 
-        $this->resetPage();
-        unset($this->barangMasuks);
+    if ($this->sortBy === 'satuan_id') {
+      $query->orderBy(
+        Satuan::select('nama_satuan')
+          ->whereColumn('satuans.id', 'barang_masuk.satuan_id'),
+        $this->sortDirection,
+      );
+    } else {
+      $query->orderBy($this->sortBy, $this->sortDirection);
     }
 
-    #[Computed]
-    public function barangMasuks()
-    {
-        $query = BarangMasuk::with(['barang', 'satuan'])
-            ->where(function ($query) {
-                $query->where('kode_transaksi', 'like', "%{$this->search}%")
-                    ->orWhere('kode_barang', 'like', "%{$this->search}%")
-                    ->orWhere('keterangan', 'like', "%{$this->search}%")
-                    ->orWhereHas('barang', function ($query) {
-                        $query->where('nama_barang', 'like', "%{$this->search}%");
-                    });
-            });
+    return $query->paginate($this->perPage);
+  }
 
-        if ($this->sortColumn === 'satuan_id') {
-            $query->orderBy(
-                Satuan::select('nama_satuan')
-                    ->whereColumn('satuans.id', 'barang_masuk.satuan_id'),
-                $this->sortDirection,
-            );
-        } else {
-            $query->orderBy($this->sortColumn, $this->sortDirection);
-        }
+  #[On('barang-masuk-saved')]
+  public function refreshTable()
+  {
+    unset($this->barangMasuks);
+  }
 
-        return $query->paginate($this->perPage);
+  public function confirmDelete($kodeTransaksi)
+  {
+    abort_unless(
+      auth()->user()->hasRole(['Administrator', 'Supervisor',]),
+      403
+    );
+    $this->deleteKodeTransaksi = $kodeTransaksi;
+    $this->deleteModal = true;
+  }
+
+  public function deleteConfirmed()
+  {
+    BarangMasuk::findOrFail($this->deleteKodeTransaksi)->delete();
+
+    $this->deleteModal = false;
+    $this->deleteKodeTransaksi = null;
+    unset($this->barangMasuks);
+
+    if ($this->getPage() > 1 && $this->barangMasuks->isEmpty()) {
+      $this->previousPage();
+      unset($this->barangMasuks);
     }
+  }
 
-    #[On('barang-masuk-saved')]
-    public function refreshTable()
-    {
-        unset($this->barangMasuks);
-    }
-
-    public function confirmDelete($kodeTransaksi)
-    {
-        $this->deleteKodeTransaksi = $kodeTransaksi;
-        $this->deleteModal = true;
-    }
-
-    public function deleteConfirmed()
-    {
-        BarangMasuk::findOrFail($this->deleteKodeTransaksi)->delete();
-
-        $this->deleteModal = false;
-        $this->deleteKodeTransaksi = null;
-        unset($this->barangMasuks);
-
-        if ($this->getPage() > 1 && $this->barangMasuks->isEmpty()) {
-            $this->previousPage();
-            unset($this->barangMasuks);
-        }
-    }
-
-    public function render()
-    {
-        return view('livewire.barang-masuk.index-barang-masuk');
-    }
+  public function render()
+  {
+    return view('livewire.barang-masuk.index-barang-masuk');
+  }
 }

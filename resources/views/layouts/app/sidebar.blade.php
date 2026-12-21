@@ -22,14 +22,28 @@
         wire:navigate>
         {{ __('Barang') }}
       </flux:sidebar.item>
-      <flux:sidebar.item icon="document-plus" :href="route('barang-masuk')"
-        :current="request()->routeIs('barang-masuk')" wire:navigate>
-        {{ __('Barang Masuk') }}
-      </flux:sidebar.item>
-      <flux:sidebar.item icon="document-minus" :href="route('barang-keluar')"
-        :current="request()->routeIs('barang-keluar')" wire:navigate>
-        {{ __('Barang Keluar') }}
-      </flux:sidebar.item>
+      <flux:sidebar.group icon="arrow-path-rounded-square" expandable heading="Transaksi" class="grid">
+        <flux:sidebar.item icon="document-plus" :href="route('barang-masuk')"
+          :current="request()->routeIs('barang-masuk')" wire:navigate>
+          {{ __('Barang Masuk') }}
+        </flux:sidebar.item>
+        <flux:sidebar.item icon="document-minus" :href="route('barang-keluar')"
+          :current="request()->routeIs('barang-keluar')" wire:navigate>
+          {{ __('Barang Keluar') }}
+        </flux:sidebar.item>
+      </flux:sidebar.group>
+      @role(['Administrator', 'Supervisor'])
+      <flux:sidebar.group icon="cog-6-tooth" expandable heading="Master" class="grid">
+        <flux:sidebar.item icon="cube" :href="route('satuan')" :current="request()->routeIs('satuan')" wire:navigate>
+          {{ __('Satuan') }}
+        </flux:sidebar.item>
+        <flux:sidebar.item icon="user" :href="route('index.user')" :current="request()->routeIs('index.user')"
+          wire:navigate>
+          {{ __('User') }}
+        </flux:sidebar.item>
+      </flux:sidebar.group>
+      @endrole()
+      @role('Administrator')
       <flux:sidebar.item icon="clipboard-document-check" :href="route('stock-opname')"
         :current="request()->routeIs('stock-opname')" wire:navigate>
         {{ __('Stock Opname') }}
@@ -38,11 +52,7 @@
         wire:navigate>
         {{ __('Laporan') }}
       </flux:sidebar.item>
-      <flux:sidebar.group icon="cog-6-tooth" expandable heading="Master" class="grid">
-        <flux:sidebar.item :href="route('satuan')" :current="request()->routeIs('satuan')" wire:navigate>
-          {{ __('Satuan') }}
-        </flux:sidebar.item>
-      </flux:sidebar.group>
+      @endrole
     </flux:sidebar.nav>
     <flux:spacer />
 
@@ -100,7 +110,7 @@
     <flux:toast />
   </flux:toast.group>
   @endpersist
-
+  @livewireScripts
   @fluxScripts
 </body>
 

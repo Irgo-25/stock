@@ -24,30 +24,18 @@
     </div>
     <flux:table :paginate="$this->barangKeluars" bleed container:class="overflow-x-auto">
       <flux:table.columns sticky>
-        <flux:table.column>
-          <button type="button" class="flex items-center gap-1" wire:click="toggleSort('kode_transaksi')">
-            Kode Transaksi
-            @if ($sortColumn === 'kode_transaksi')
-            <flux:icon :name="$sortDirection === 'asc' ? 'chevron-up' : 'chevron-down'" class="size-4" />
-            @endif
-          </button>
+        <flux:table.column sortable :sorted="$sortBy==='kode_transaksi'" :direction="$sortDirection"
+          wire:click="sort('kode_transaksi')">
+          Kode Transaksi
         </flux:table.column>
-        <flux:table.column>
-          <button type="button" class="flex items-center gap-1" wire:click="toggleSort('tanggal_keluar')">
-            Tanggal Keluar
-            @if ($sortColumn === 'tanggal_keluar')
-            <flux:icon :name="$sortDirection === 'asc' ? 'chevron-up' : 'chevron-down'" class="size-4" />
-            @endif
-          </button>
+        <flux:table.column sortable :sorted="$sortBy==='tanggal_keluar'" :direction="$sortDirection"
+          wire:click="sort('tanggal_keluar')">
+          Tanggal Keluar
         </flux:table.column>
         <flux:table.column>Barang</flux:table.column>
-        <flux:table.column>
-          <button type="button" class="flex items-center gap-1" wire:click="toggleSort('jumlah_keluar')">
-            Jumlah
-            @if ($sortColumn === 'jumlah_keluar')
-            <flux:icon :name="$sortDirection === 'asc' ? 'chevron-up' : 'chevron-down'" class="size-4" />
-            @endif
-          </button>
+        <flux:table.column sortable :sorted="$sortBy==='jumlah_keluar'" :direction="$sortDirection"
+          wire:click="sort('jumlah_keluar')">
+          Jumlah Keluar
         </flux:table.column>
         <flux:table.column>Satuan</flux:table.column>
         <flux:table.column>Keterangan</flux:table.column>
@@ -63,8 +51,9 @@
             <div class="text-xs text-zinc-500">{{ $barangKeluar->kode_barang }}</div>
           </flux:table.cell>
           <flux:table.cell>{{ $barangKeluar->jumlah_keluar }}</flux:table.cell>
-          <flux:table.cell>{{ $barangKeluar->satuan->nama_satuan }}</flux:table.cell>
-          <flux:table.cell>{{ $barangKeluar->keterangan ?: '-' }}</flux:table.cell>
+          <flux:table.cell>{{ $barangKeluar->satuan->nama_satuan ?? $barangKeluar->barang->satuan->nama_satuan }}
+          </flux:table.cell>
+          <flux:table.cell>{{ $barangKeluar->keterangan ?? '-' }}</flux:table.cell>
           <flux:table.cell>
             <flux:button color="amber" variant="primary" size="sm" icon="pencil" tooltip="Edit Barang Keluar"
               wire:click="$dispatch('edit-barang-keluar', { kodeTransaksi: '{{ $barangKeluar->kode_transaksi }}' })" />

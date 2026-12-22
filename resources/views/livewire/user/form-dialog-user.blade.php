@@ -3,9 +3,10 @@
     <form wire:submit="save">
       <div class="space-y-6">
         <div>
-          <flux:heading size="lg">{{$this->mode = 'create' ? 'Tambah User Baru' : 'Ubah user'}}</flux:heading>
+          <flux:heading size="lg">{{ $mode === 'create' ? 'Tambah User Baru' : 'Ubah User' }}</flux:heading>
           <flux:text class="mt-2">
-            {{$this->mode = 'create' ? 'Masukan Data User Baru' : 'Ubah Data User Yang Sudah Ada'}}</flux:text>
+            {{ $mode === 'create' ? 'Masukan Data User Baru' : 'Ubah Data User Yang Sudah Ada' }}
+          </flux:text>
         </div>
         <flux:field>
           <flux:input type="text" label="Name" wire:model="name" placeholder="e.g. John Doe" />

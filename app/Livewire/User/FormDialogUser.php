@@ -3,6 +3,7 @@
 namespace App\Livewire\User;
 
 use App\Models\User;
+use Flux\Flux;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Livewire\Attributes\On;
@@ -24,8 +25,9 @@ class FormDialogUser extends Component
     return [
       'name' => ['required', 'string', 'max:100'],
       'email' => ['required', 'email:rfc,dns', Rule::unique('users', 'email')->ignore($this->user?->id)],
-      'password' => ['min:8', $this->mode === 'create' ? 'required' : 'nullable']
-    ];  
+      'password' => ['min:8', $this->mode === 'create' ? 'required' : 'nullable'],
+      'role_id' => ['required', Rule::exists('roles', 'id')],
+    ];
   }
 
   protected function messages(): array
@@ -38,12 +40,15 @@ class FormDialogUser extends Component
       'email.unique' => "email sudah pernah digunakan",
       'password.required' => "Password wajib diisi",
       'password.min' => "Password minimal 8 karakter",
+      'role_id.required' => "Role wajib dipilih",
+      'role_id.exists' => "Role tidak valid",
     ];
   }
 
   public function resetForm()
   {
-    $this->reset(['name', 'email', 'password']);
+    $this->reset(['name', 'email', 'password', 'role_id']);
+    $this->resetValidation();
   }
 
   public function updatedModal($value): void
@@ -55,6 +60,7 @@ class FormDialogUser extends Component
   #[On('create-user')]
   public function createUser()
   {
+    $this->user = null;
     $this->mode = 'create';
     $this->modal = true;
   }
@@ -62,7 +68,7 @@ class FormDialogUser extends Component
   #[On('edit-user')]
   public function editUser($userId): void
   {
-    
+
     $user = User::with('roles')->findOrFail($userId);
     $this->user = $user;
     $this->mode = 'edit';
@@ -74,26 +80,34 @@ class FormDialogUser extends Component
   public function save()
   {
     $this->validate();
+
     DB::transaction(function () {
       $role = Role::findOrFail($this->role_id);
+
       if ($this->mode === 'create') {
-        User::create([
-          'name' => $this->name,
-          'email' => $this->email,
-          'password' => bcrypt($this->password),
-        ])->assignRole($role);
+        $user = new User;
+        $user->name = $this->name;
+        $user->email = $this->email;
+        $user->password = bcrypt($this->password);
+        $user->save();
+        $user->assignRole($role);
+
+        Flux::toast('User berhasil dibuat', variant: 'success');
       } else {
-        $data = [
-          'name' => $this->name,
-          'email' => $this->email,
-        ];
+        $this->user->name = $this->name;
+        $this->user->email = $this->email;
+
         if (filled($this->password)) {
-          $data['password'] = bcrypt($this->password);
+          $this->user->password = bcrypt($this->password);
         }
-        $this->user->update($data);
-        $this->user->syncRoles($role);
+
+        $this->user->save();
+        $this->user->syncRoles([$role]);
+
+        Flux::toast('User berhasil diubah', variant: 'success');
       }
     });
+
     $this->modal = false;
     $this->resetForm();
     $this->dispatch('user-saved');

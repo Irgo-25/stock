@@ -37,9 +37,9 @@
           <flux:table.cell>{{ $user->email }}</flux:table.cell>
           <flux:table.cell>{{ $user->roles->pluck('name')->implode(', ') }}</flux:table.cell>
           <flux:table.cell>
-            <flux:button color="amber" variant="primary" align="center" size="sm" icon="pencil" tooltip="Edit Satuan"
+            <flux:button color="amber" variant="primary" align="center" size="sm" icon="pencil" tooltip="Edit User"
               wire:click="$dispatch('edit-user', { userId: '{{ $user->id }}' })" />
-            <flux:button variant="danger" icon:align="center" size="sm" icon="trash" tooltip="Hapus Satuan"
+            <flux:button variant="danger" icon:align="center" size="sm" icon="trash" tooltip="Hapus User"
               wire:click="confirmDelete({{ $user->id }})" />
           </flux:table.cell>
         </flux:table.row>
@@ -54,4 +54,17 @@
     </flux:table>
   </flux:card>
   <livewire:user.form-dialog-user />
+
+  <flux:modal wire:model="deleteModal" class="md:w-96">
+    <div class="space-y-6">
+      <div>
+        <flux:heading size="lg">Hapus User?</flux:heading>
+        <flux:text class="mt-2">Data user yang dihapus tidak dapat dikembalikan.</flux:text>
+      </div>
+      <div class="flex justify-end gap-2">
+        <flux:button wire:click="$set('deleteModal', false)">Batal</flux:button>
+        <flux:button variant="danger" wire:click="deleteConfirmed">Hapus</flux:button>
+      </div>
+    </div>
+  </flux:modal>
 </div>
